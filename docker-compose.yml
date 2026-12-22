@@ -1,0 +1,68 @@
+# Full local lab: system under test + k6 + Prometheus (remote write) + Grafana with a provisioned dashboard.
+#   docker compose up -d sandbox prometheus grafana
+#   docker compose run --rm k6 load full        # or smoke/stress/spike/soak/breakpoint/idempotency
+#   open http://localhost:3000 (admin / admin) -> "k6 Performance" dashboard
+services:
+  sandbox:
+    image: python:3.12-slim
+    working_dir: /sut
+    command: >
+      sh -c "apt-get update -qq && apt-get install -y -qq git >/dev/null &&
+             git clone --depth 1 https://github.com/GeekingDEVIL/fintech-payments-sandbox.git . &&
+             pip install -q . &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --log-level warning"
+    environment:
+      SANDBOX_ADMIN_API_KEY: perf-admin-key
+      SANDBOX_RATE_LIMIT_PER_MINUTE: "1000000"
+      SANDBOX_DATABASE_URL: sqlite:////sut/perf.db
+      SANDBOX_WEBHOOK_RETRY_SCHEDULE: "1"
+    ports: ["8000:8000"]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+  k6:
+    build: .
+    depends_on:
+      sandbox: { condition: service_healthy }
+      prometheus: { condition: service_started }
+    environment:
+      BASE_URL: http://sandbox:8000
+      ADMIN_KEY: perf-admin-key
+      MERCHANTS: "5"
+      # Stream every metric to Prometheus while the test runs, so Grafana shows it live.
+      K6_EXTRA_ARGS: -o experimental-prometheus-rw --tag testid=${TESTID:-local}
+      K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
+      K6_PROMETHEUS_RW_TREND_STATS: p(95),p(99),avg,max
+    volumes:
+      - ./reports:/suite/reports
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-remote-write-receiver
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./grafana/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
