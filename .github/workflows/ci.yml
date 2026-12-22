@@ -1,0 +1,177 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Space-separated tests (smoke load stress spike soak breakpoint idempotency)
+        default: smoke load idempotency
+      profile:
+        description: Workload profile
+        type: choice
+        options: [ci, full]
+        default: ci
+      base_url:
+        description: Target an already-running system instead of the bundled sandbox (needs ADMIN_KEY secret)
+        default: ""
+  schedule:
+    - cron: "17 3 * * 1" # weekly: the long shapes against the bundled sandbox
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write # gh-pages
+  checks: write # test reporter
+
+jobs:
+  static:
+    name: Lint, types, unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+
+  plan:
+    name: Pick tests
+    runs-on: ubuntu-latest
+    outputs:
+      tests: ${{ steps.pick.outputs.tests }}
+      profile: ${{ steps.pick.outputs.profile }}
+    steps:
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_TESTS: ${{ github.event.inputs.tests }}
+          IN_PROFILE: ${{ github.event.inputs.profile }}
+        run: |
+          case "$EVENT" in
+            schedule) tests="stress spike soak breakpoint"; profile=ci ;;
+            workflow_dispatch) tests="${IN_TESTS:-smoke load idempotency}"; profile="${IN_PROFILE:-ci}" ;;
+            *) tests="smoke load idempotency"; profile=ci ;;
+          esac
+          json=$(printf '%s\n' $tests | jq -R . | jq -cs .)
+          echo "tests=$json" >> "$GITHUB_OUTPUT"
+          echo "profile=$profile" >> "$GITHUB_OUTPUT"
+          echo "Running $json at profile $profile"
+
+  perf:
+    name: k6 ${{ matrix.test }}
+    runs-on: ubuntu-latest
+    needs: [static, plan]
+    strategy:
+      fail-fast: false
+      matrix:
+        test: ${{ fromJSON(needs.plan.outputs.tests) }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sandbox
+          POSTGRES_PASSWORD: sandbox
+          POSTGRES_DB: sandbox_perf
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sandbox" --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      BASE_URL: ${{ github.event.inputs.base_url || 'http://127.0.0.1:8000' }}
+      ADMIN_KEY: ${{ github.event.inputs.base_url && secrets.ADMIN_KEY || 'ci-admin-key' }}
+      MERCHANTS: "5"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        if: ${{ !github.event.inputs.base_url }}
+        with: { python-version: "3.12" }
+      - uses: grafana/setup-k6-action@v1
+        with: { k6-version: "2.4.0" }
+      - run: npm ci
+      - name: Start the system under test (sandbox on PostgreSQL, 2 workers)
+        if: ${{ !github.event.inputs.base_url }}
+        run: scripts/start-sandbox.sh
+        env:
+          SANDBOX_WORKERS: "2"
+          SANDBOX_DATABASE_URL: postgresql+psycopg://sandbox:sandbox@127.0.0.1:5432/sandbox_perf
+      - name: Run k6 ${{ matrix.test }} (${{ needs.plan.outputs.profile }})
+        run: scripts/run.sh ${{ matrix.test }} ${{ needs.plan.outputs.profile }}
+      - name: Compare with baseline
+        if: always() && matrix.test == 'load'
+        run: |
+          set -o pipefail
+          node scripts/compare-baseline.mjs load | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Job summary
+        if: always()
+        run: node scripts/summary-to-markdown.mjs ${{ matrix.test }}
+      - uses: dorny/test-reporter@v2
+        if: always()
+        with:
+          name: k6 thresholds (${{ matrix.test }})
+          path: reports/${{ matrix.test }}-junit.xml
+          reporter: java-junit
+          fail-on-error: false
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: k6-report-${{ matrix.test }}
+          path: reports/
+          retention-days: 30
+      - name: Sandbox log on failure
+        if: failure()
+        run: tail -n 100 .sandbox/sandbox.log || true
+
+  docker:
+    name: Docker image
+    runs-on: ubuntu-latest
+    needs: static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: docker build -t k6-performance-testing .
+      - name: Start the system under test on the host
+        run: scripts/start-sandbox.sh
+      - name: Smoke from the container against the host
+        run: |
+          docker run --rm --network host \
+            -e BASE_URL=http://127.0.0.1:8000 -e ADMIN_KEY=admin-dev-key-change-me -e MERCHANTS=1 \
+            -v "$PWD/reports:/suite/reports" k6-performance-testing smoke ci
+          test -f reports/smoke.html
+
+  pages:
+    name: Publish reports
+    runs-on: ubuntu-latest
+    needs: perf
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: k6-report-*
+          path: artifacts
+          merge-multiple: true
+      - name: Previous site (history)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: site
+      - name: Build site
+        run: node scripts/build-site.mjs artifacts site
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: site
+          keep_files: false
