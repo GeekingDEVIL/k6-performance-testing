@@ -1,11 +1,24 @@
 # k6 Performance Testing
 
+> **Performance testing a payments team can act on: seven workload models, SLOs as thresholds, a regression gate against a committed baseline, and a Grafana dashboard.**
+
 [![CI](https://github.com/GeekingDEVIL/k6-performance-testing/actions/workflows/ci.yml/badge.svg)](https://github.com/GeekingDEVIL/k6-performance-testing/actions/workflows/ci.yml)
 [![Reports](https://img.shields.io/badge/reports-GitHub%20Pages-0f172a?logo=githubpages)](https://geekingdevil.github.io/k6-performance-testing/)
 [![k6](https://img.shields.io/badge/k6-2.4-7d64ff?logo=k6&logoColor=white)](https://grafana.com/docs/k6/latest/)
 [![TypeScript](https://img.shields.io/badge/scripts-TypeScript-3178c6?logo=typescript&logoColor=white)](#design-decisions)
 [![Grafana](https://img.shields.io/badge/dashboard-Grafana%20%2B%20Prometheus-f46800?logo=grafana&logoColor=white)](#live-dashboard)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+<p align="center">
+  <img src="docs/images/load-report.png" alt="k6 load test HTML report: PASSED, 28 of 28 thresholds met, per-endpoint latency table" width="920">
+</p>
+<p align="center"><em>Load profile: every threshold met, latency per endpoint against its SLO</em></p>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/images/spike-report.png" alt="k6 spike test HTML report: PASSED, 27 of 27 thresholds met" width="920"><br><em>Spike profile: the sandbox absorbs a 10x burst and recovers within the SLO</em></td>
+  </tr>
+</table>
 
 Performance testing done the way a payments team would need it: seven workload models (smoke, load, stress,
 spike, soak, breakpoint, and a **correctness-under-concurrency** test for idempotency), SLOs expressed as
@@ -16,6 +29,30 @@ dashboard.
 The system under test is the [fintech-payments-sandbox](https://github.com/GeekingDEVIL/fintech-payments-sandbox),
 a FastAPI payments API with wallets, deposits, payouts, idempotency keys and signed webhooks. Point `BASE_URL`
 at any deployment of it; CI starts one on PostgreSQL for every run.
+
+## At a glance
+
+| | |
+| --- | --- |
+| **What** | k6 scripts in TypeScript against the fintech-payments-sandbox: smoke, load, stress, spike, soak, breakpoint and correctness-under-concurrency |
+| **Key numbers** | 7 workload models, 2 traffic profiles, per-endpoint p95 and error-rate SLOs, 28/28 thresholds green on load, 2 sandbox defects found under load |
+| **Stack** | k6 2.4 · TypeScript · Prometheus remote write · Grafana · GitHub Actions |
+| **What it proves** | Open-model arrival rates, thresholds that fail the pipeline, a baseline comparison that flags a 25% regression, an idempotency test that hammers one key |
+| **Run it** | `make smoke`, `make load`, `make compare` |
+
+## Contents
+
+- [What the suite found](#what-the-suite-found)
+- [Architecture](#architecture)
+- [Workload models](#workload-models)
+- [SLOs as thresholds](#slos-as-thresholds)
+- [Running it](#running-it)
+- [CI](#ci)
+- [Design decisions](#design-decisions)
+- [Layout](#layout)
+- [Author](#author)
+- [Part of the QA engineering portfolio](#part-of-the-qa-engineering-portfolio)
+- [License](#license)
 
 ## What the suite found
 
@@ -200,6 +237,42 @@ baselines/         load.json (committed regression baseline)
 grafana/           provisioning/ · dashboards/k6-performance.json · prometheus.yml
 test/              node:test unit tests for the tooling
 ```
+
+## Author
+
+**Akash Jadon** · SDET / QA Automation Engineer · Greater Noida (Delhi NCR), India
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-akash--jadon-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/akash-jadon-708aa3144)
+[![GitHub](https://img.shields.io/badge/GitHub-GeekingDEVIL-181717?logo=github&logoColor=white)](https://github.com/GeekingDEVIL)
+
+Four-plus years owning end-to-end quality for fintech and crypto payment platforms (a self-hosted stablecoin payments
+product, a crypto and NFT marketplace), five-plus in tech: UI, API, mobile and webhook automation with Playwright,
+Selenium, Appium and Rest Assured, the CI pipelines and reports around them, and lately LLM safety evaluation. This
+portfolio is how I work: every suite targets a real system, finds real defects, and ships with its pipeline and its report.
+
+## Part of the QA engineering portfolio
+
+Fifteen repositories, one system under test, one way of working. Each suite is built to find real defects and ships with its pipeline and its report.
+
+| Area | Repository | What it shows |
+| --- | --- | --- |
+| UI & BDD | [hrm-hybrid-test-framework](https://github.com/GeekingDEVIL/hrm-hybrid-test-framework) | Selenium 4 + Rest Assured + Cucumber/TestNG hybrid suite on OrangeHRM, Allure with history in CI |
+| UI & BDD | [hrm-playwright-bdd-framework](https://github.com/GeekingDEVIL/hrm-playwright-bdd-framework) | Playwright + TypeScript + Cucumber BDD suite: UI, API and hybrid flows, traces on failure |
+| UI & BDD | [mobile-appium-framework](https://github.com/GeekingDEVIL/mobile-appium-framework) | One screen model, two drivers: Android emulator, iOS simulator and device farms from one suite |
+| UI & BDD | [selenium-grid-k8s-pipeline](https://github.com/GeekingDEVIL/selenium-grid-k8s-pipeline) | Selenium Grid on Kubernetes, nodes from zero with KEDA, timing-balanced shards, merged Allure |
+| UI & BDD | [accessibility-visual-regression](https://github.com/GeekingDEVIL/accessibility-visual-regression) | axe + keyboard + ARIA + visual baselines, every check paired with a broken twin that must fail |
+| System under test | [fintech-payments-sandbox](https://github.com/GeekingDEVIL/fintech-payments-sandbox) | Payments backend built to be tested: ledger, idempotency keys, signed webhooks, fault injection |
+| API & integration | [payments-api-automation](https://github.com/GeekingDEVIL/payments-api-automation) | 143 pytest tests, in-process webhook receiver, contract checks against the live OpenAPI document |
+| API & integration | [contract-testing-pact](https://github.com/GeekingDEVIL/contract-testing-pact) | Consumer-driven contracts with Pact, a broker and can-i-deploy in CI, WireMock for the vendor |
+| API & integration | [webhook-testing-toolkit](https://github.com/GeekingDEVIL/webhook-testing-toolkit) | TypeScript library + CLI that tests both sides of a webhook: Stripe, GitHub and Standard Webhooks signatures |
+| API & integration | [api-security-testing](https://github.com/GeekingDEVIL/api-security-testing) | OWASP API Top 10 checks against a hardened target and a vulnerable twin, Schemathesis fuzzing |
+| Performance & data | **k6-performance-testing** (this repo) | Seven workload models, SLOs as thresholds, baseline regression gate, Grafana dashboard |
+| Performance & data | [database-testing-testcontainers](https://github.com/GeekingDEVIL/database-testing-testcontainers) | PostgreSQL ledger tests on three majors: migrations, constraints, races, query plans, reconciliation |
+| AI quality | [llm-eval-harness](https://github.com/GeekingDEVIL/llm-eval-harness) | 61-case safety and accuracy eval with a regression gate, run offline in CI with fake personas |
+| Process & tooling | [qa-engineering-playbook](https://github.com/GeekingDEVIL/qa-engineering-playbook) | Strategy, risk-based plan, traceability, bug reports and metrics, generated from one CSV source |
+| Process & tooling | [test-automation-toolkit](https://github.com/GeekingDEVIL/test-automation-toolkit) | The same test helpers in TypeScript and Python, held equal by a golden parity file |
+
+All repositories: <https://github.com/GeekingDEVIL?tab=repositories>
 
 ## License
 
