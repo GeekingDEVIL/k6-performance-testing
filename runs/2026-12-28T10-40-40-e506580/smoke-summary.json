@@ -1,0 +1,474 @@
+{
+  "test": "smoke",
+  "profile": "ci",
+  "finishedAt": "2026-12-28T10:39:35.546Z",
+  "durationMs": 20444,
+  "thresholds": [
+    {
+      "metric": "business_errors",
+      "expression": "count<1",
+      "ok": true
+    },
+    {
+      "metric": "checks",
+      "expression": "rate>0.99",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration",
+      "expression": "p(95)<500",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration",
+      "expression": "p(99)<1000",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:GET /health}",
+      "expression": "p(95)<50",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:GET /health}",
+      "expression": "p(99)<100",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:GET /v1/me}",
+      "expression": "p(95)<150",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:GET /v1/me}",
+      "expression": "p(99)<300",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:GET /v1/payouts/{id}}",
+      "expression": "p(95)<150",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:GET /v1/payouts/{id}}",
+      "expression": "p(99)<300",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:GET /v1/transactions}",
+      "expression": "p(95)<300",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:GET /v1/transactions}",
+      "expression": "p(99)<600",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:GET /v1/wallets}",
+      "expression": "p(95)<200",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:GET /v1/wallets}",
+      "expression": "p(99)<400",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:POST /v1/deposits}",
+      "expression": "p(95)<300",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:POST /v1/deposits}",
+      "expression": "p(99)<600",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:POST /v1/payouts}",
+      "expression": "p(95)<400",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:POST /v1/payouts}",
+      "expression": "p(99)<800",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:POST /v1/simulate/deposits/{id}/confirm}",
+      "expression": "p(95)<300",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:POST /v1/simulate/deposits/{id}/confirm}",
+      "expression": "p(99)<600",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:POST /v1/simulate/payouts/{id}/complete}",
+      "expression": "p(95)<300",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:POST /v1/simulate/payouts/{id}/complete}",
+      "expression": "p(99)<600",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:POST /v1/wallets}",
+      "expression": "p(95)<250",
+      "ok": true
+    },
+    {
+      "metric": "http_req_duration{name:POST /v1/wallets}",
+      "expression": "p(99)<500",
+      "ok": true
+    },
+    {
+      "metric": "http_req_failed",
+      "expression": "rate<0.01",
+      "ok": true
+    }
+  ],
+  "metrics": {
+    "http_req_duration{name:POST /v1/deposits}": {
+      "type": "trend",
+      "values": {
+        "avg": 7.8028263448275865,
+        "min": 5.306076,
+        "med": 7.08419,
+        "p(90)": 11.4396974,
+        "p(95)": 12.322393199999997,
+        "p(99)": 14.744292799999997,
+        "max": 15.482832
+      }
+    },
+    "http_req_duration{name:GET /v1/transactions}": {
+      "type": "trend",
+      "values": {
+        "max": 8.450417,
+        "avg": 3.798241947368421,
+        "min": 3.37979,
+        "med": 3.483775,
+        "p(90)": 3.790724,
+        "p(95)": 4.26207889999999,
+        "p(99)": 7.61274938
+      }
+    },
+    "data_received": {
+      "type": "counter",
+      "values": {
+        "count": 189832,
+        "rate": 9285.309480330283
+      }
+    },
+    "http_req_duration{name:GET /v1/wallets}": {
+      "type": "trend",
+      "values": {
+        "max": 8.037014,
+        "avg": 3.7697603157894735,
+        "min": 3.263488,
+        "med": 3.412718,
+        "p(90)": 4.0058862,
+        "p(95)": 4.7392060999999925,
+        "p(99)": 7.377452420000001
+      }
+    },
+    "payout_e2e_duration": {
+      "type": "trend",
+      "values": {
+        "avg": 21.526315789473685,
+        "min": 19,
+        "med": 20,
+        "p(90)": 28.199999999999996,
+        "p(95)": 33,
+        "p(99)": 33,
+        "max": 33
+      }
+    },
+    "http_req_duration{name:POST /v1/payouts}": {
+      "type": "trend",
+      "values": {
+        "avg": 11.44583147368421,
+        "min": 9.514605,
+        "med": 10.145985,
+        "p(90)": 17.3825448,
+        "p(95)": 18.733424799999998,
+        "p(99)": 19.82549776,
+        "max": 20.098516
+      }
+    },
+    "vus": {
+      "type": "gauge",
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "http_req_blocked": {
+      "type": "trend",
+      "values": {
+        "max": 0.215119,
+        "avg": 0.0052910289855072476,
+        "min": 0.001492,
+        "med": 0.002824,
+        "p(90)": 0.0055924,
+        "p(95)": 0.006258999999999999,
+        "p(99)": 0.01914323999999997
+      }
+    },
+    "deposit_e2e_duration": {
+      "type": "trend",
+      "values": {
+        "p(90)": 18.2,
+        "p(95)": 19.699999999999985,
+        "p(99)": 24.740000000000002,
+        "max": 26,
+        "avg": 15.736842105263158,
+        "min": 14,
+        "med": 14
+      }
+    },
+    "http_req_connecting": {
+      "type": "trend",
+      "values": {
+        "med": 0,
+        "p(90)": 0,
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0.139496,
+        "avg": 0.0012193913043478262,
+        "min": 0
+      }
+    },
+    "http_req_duration{expected_response:true}": {
+      "type": "trend",
+      "values": {
+        "avg": 5.605962864734298,
+        "min": 0.633729,
+        "med": 4.372783,
+        "p(90)": 10.1232744,
+        "p(95)": 11.5012584,
+        "p(99)": 18.85394192,
+        "max": 25.192177
+      }
+    },
+    "http_req_duration{name:GET /v1/me}": {
+      "type": "trend",
+      "values": {
+        "p(99)": 3.8588143400000003,
+        "max": 4.123934,
+        "avg": 2.5546775789473686,
+        "min": 2.403452,
+        "med": 2.4559,
+        "p(90)": 2.5600822,
+        "p(95)": 2.798335699999997
+      }
+    },
+    "vus_max": {
+      "type": "gauge",
+      "values": {
+        "value": 1,
+        "min": 1,
+        "max": 1
+      }
+    },
+    "business_errors": {
+      "type": "counter",
+      "values": {
+        "count": 0,
+        "rate": 0
+      }
+    },
+    "iteration_duration": {
+      "type": "trend",
+      "values": {
+        "avg": 1062.2055060526316,
+        "min": 411.861974,
+        "med": 1115.492012,
+        "p(90)": 1308.4299434,
+        "p(95)": 1353.8578934999998,
+        "p(99)": 1408.8929691,
+        "max": 1422.651738
+      }
+    },
+    "http_req_duration{name:POST /v1/wallets}": {
+      "type": "trend",
+      "values": {
+        "med": 4.16563,
+        "p(90)": 5.875101799999995,
+        "p(95)": 12.373208899999986,
+        "p(99)": 17.571694580000003,
+        "max": 18.871316,
+        "avg": 5.6580778,
+        "min": 3.942004
+      }
+    },
+    "http_req_waiting": {
+      "type": "trend",
+      "values": {
+        "p(95)": 11.407965599999999,
+        "p(99)": 18.73998342,
+        "max": 25.12043,
+        "avg": 5.527150473429955,
+        "min": 0.536516,
+        "med": 4.30998,
+        "p(90)": 10.0045498
+      }
+    },
+    "http_req_sending": {
+      "type": "trend",
+      "values": {
+        "max": 0.047823,
+        "avg": 0.01641404347826086,
+        "min": 0.005197,
+        "med": 0.014241,
+        "p(90)": 0.029045000000000005,
+        "p(95)": 0.031475,
+        "p(99)": 0.04249376
+      }
+    },
+    "http_req_duration{name:POST /v1/simulate/payouts/{id}/complete}": {
+      "type": "trend",
+      "values": {
+        "min": 6.179911,
+        "med": 6.500339,
+        "p(90)": 8.277084599999998,
+        "p(95)": 9.704898599999998,
+        "p(99)": 10.17424932,
+        "max": 10.291587,
+        "avg": 6.941707263157895
+      }
+    },
+    "http_req_duration{name:GET /health}": {
+      "type": "trend",
+      "values": {
+        "max": 1.686255,
+        "avg": 1.0801907000000002,
+        "min": 0.633729,
+        "med": 1.0668765,
+        "p(90)": 1.1285911,
+        "p(95)": 1.1573130500000004,
+        "p(99)": 1.5804666099999993
+      }
+    },
+    "http_req_tls_handshaking": {
+      "type": "trend",
+      "values": {
+        "p(95)": 0,
+        "p(99)": 0,
+        "max": 0,
+        "avg": 0,
+        "min": 0,
+        "med": 0,
+        "p(90)": 0
+      }
+    },
+    "group_duration": {
+      "type": "trend",
+      "values": {
+        "max": 32.912144,
+        "avg": 15.94210947368421,
+        "min": 9.53379,
+        "med": 14.77302,
+        "p(90)": 20.9001786,
+        "p(95)": 26.19895979999999,
+        "p(99)": 32.72495896
+      }
+    },
+    "http_req_duration": {
+      "type": "trend",
+      "values": {
+        "min": 0.633729,
+        "med": 4.372783,
+        "p(90)": 10.1232744,
+        "p(95)": 11.5012584,
+        "p(99)": 18.85394192,
+        "max": 25.192177,
+        "avg": 5.605962864734298
+      }
+    },
+    "data_sent": {
+      "type": "counter",
+      "values": {
+        "rate": 2811.781024678591,
+        "count": 57485
+      }
+    },
+    "iterations": {
+      "type": "counter",
+      "values": {
+        "count": 19,
+        "rate": 0.929352691465482
+      }
+    },
+    "http_req_duration{name:GET /v1/payouts/{id}}": {
+      "type": "trend",
+      "values": {
+        "p(95)": 2.9104129999999957,
+        "p(99)": 4.3130378,
+        "max": 4.663694,
+        "avg": 2.557161789473684,
+        "min": 2.304272,
+        "med": 2.410354,
+        "p(90)": 2.6226871999999997
+      }
+    },
+    "checks": {
+      "type": "rate",
+      "values": {
+        "passes": 201,
+        "fails": 0,
+        "rate": 1
+      }
+    },
+    "rate_limited": {
+      "type": "rate",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 201
+      }
+    },
+    "http_req_failed": {
+      "type": "rate",
+      "values": {
+        "rate": 0,
+        "passes": 0,
+        "fails": 207
+      }
+    },
+    "http_reqs": {
+      "type": "counter",
+      "values": {
+        "count": 207,
+        "rate": 10.125053007018673
+      }
+    },
+    "http_req_receiving": {
+      "type": "trend",
+      "values": {
+        "max": 0.204493,
+        "avg": 0.06239834782608697,
+        "min": 0.031877,
+        "med": 0.061541,
+        "p(90)": 0.0766604,
+        "p(95)": 0.08402769999999998,
+        "p(99)": 0.10197154
+      }
+    },
+    "http_req_duration{name:POST /v1/simulate/deposits/{id}/confirm}": {
+      "type": "trend",
+      "values": {
+        "med": 7.089319,
+        "p(90)": 9.505170999999997,
+        "p(95)": 13.250451599999996,
+        "p(99)": 22.025604079999987,
+        "max": 25.192177,
+        "avg": 8.202565379310345,
+        "min": 6.654064
+      }
+    }
+  }
+}

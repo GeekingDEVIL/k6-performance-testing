@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>k6 idempotency (ci)</title>
+<style>body{font:14px/1.45 system-ui,sans-serif;margin:0;background:#0f172a;color:#e2e8f0}header{padding:18px 28px;background:#1e293b;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+h1{margin:0;font-size:20px}.badge{padding:3px 10px;border-radius:999px;font-weight:600}.pass{background:#14532d}.fail{background:#7f1d1d}
+main{padding:20px 28px;display:grid;gap:22px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:#1e293b;border-radius:10px;padding:12px 14px}.card b{display:block;font-size:22px}.card span{color:#94a3b8;font-size:12px}
+table{border-collapse:collapse;width:100%;background:#1e293b;border-radius:10px;overflow:hidden}th,td{padding:8px 10px;text-align:left;border-bottom:1px solid #334155;font-variant-numeric:tabular-nums}
+th{background:#263249;color:#cbd5e1;font-weight:600}tr.bad td{background:#3f1d1d}code{color:#fbbf24}h2{font-size:15px;margin:0 0 8px;color:#cbd5e1}small{color:#94a3b8}</style></head><body>
+<header><h1>k6 &middot; idempotency</h1><span class="badge pass">PASSED</span><small>profile ci &middot; 30s &middot; 2026-12-28T10:39:46.792Z</small></header>
+<main>
+<section class="cards">
+<div class="card"><span>requests</span><b>636</b><span>20.9 /s</span></div>
+<div class="card"><span>failed requests</span><b>0.00%</b></div>
+<div class="card"><span>checks passed</span><b>100.00%</b></div>
+<div class="card"><span>p95 latency</span><b>23.5 ms</b><span>p99 74.9 ms &middot; avg 18.4 ms</span></div>
+<div class="card"><span>thresholds</span><b>5/5</b><span>passed</span></div>
+</section>
+<section><h2>Thresholds</h2><table><tr><th>metric</th><th>expression</th><th>result</th><th>observed</th></tr><tr class="ok"><td>checks</td><td><code>rate&gt;0.99</code></td><td>pass</td><td>rate 100.00% (630 / 630)</td></tr><tr class="ok"><td>http_req_duration{name:POST /v1/payouts (burst)}</td><td><code>p(95)&lt;800</code></td><td>pass</td><td>p95 23.5 ms, p99 75.0 ms, max 80.0 ms</td></tr><tr class="ok"><td>http_req_failed</td><td><code>rate&lt;0.01</code></td><td>pass</td><td>rate 0.00% (0 / 636)</td></tr><tr class="ok"><td>idempotency_duplicates_created</td><td><code>count==0</code></td><td>pass</td><td>count 0</td></tr><tr class="ok"><td>idempotency_replays</td><td><code>count&gt;0</code></td><td>pass</td><td>count 38</td></tr></table></section>
+<section><h2>Latency by endpoint (ms)</h2><table><tr><th>endpoint</th><th>avg</th><th>p90</th><th>p95</th><th>p99</th><th>max</th></tr><tr><td>http_req_duration{expected_response:true}</td><td>18.4</td><td>22.0</td><td>23.5</td><td>74.9</td><td>80.0</td></tr><tr><td>POST /v1/payouts (burst)</td><td>19.0</td><td>22.0</td><td>23.5</td><td>75.0</td><td>80.0</td></tr></table></section>
+</main></body></html>
