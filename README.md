@@ -183,6 +183,11 @@ docker run --rm --network host -e BASE_URL=http://127.0.0.1:8000 -e ADMIN_KEY=..
   -v "$PWD/reports:/suite/reports" k6-performance-testing smoke ci
 ```
 
+### macOS and Windows
+
+macOS works as-is: `brew install k6`, then the commands above. On Windows, run from WSL2 (the npm scripts call
+shell scripts), or use the Docker Compose route from Docker Desktop, which needs no local k6 at all.
+
 ## CI
 
 | Job         | What it does                                                                                                                                                     |
