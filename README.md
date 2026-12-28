@@ -32,13 +32,13 @@ at any deployment of it; CI starts one on PostgreSQL for every run.
 
 ## At a glance
 
-| | |
-| --- | --- |
-| **What** | k6 scripts in TypeScript against the fintech-payments-sandbox: smoke, load, stress, spike, soak, breakpoint and correctness-under-concurrency |
-| **Key numbers** | 7 workload models, 2 traffic profiles, per-endpoint p95 and error-rate SLOs, 28/28 thresholds green on load, 2 sandbox defects found under load |
-| **Stack** | k6 2.4 · TypeScript · Prometheus remote write · Grafana · GitHub Actions |
+|                    |                                                                                                                                                          |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **What**           | k6 scripts in TypeScript against the fintech-payments-sandbox: smoke, load, stress, spike, soak, breakpoint and correctness-under-concurrency            |
+| **Key numbers**    | 7 workload models, 2 traffic profiles, per-endpoint p95 and error-rate SLOs, 28/28 thresholds green on load, 2 sandbox defects found under load          |
+| **Stack**          | k6 2.4 · TypeScript · Prometheus remote write · Grafana · GitHub Actions                                                                                 |
 | **What it proves** | Open-model arrival rates, thresholds that fail the pipeline, a baseline comparison that flags a 25% regression, an idempotency test that hammers one key |
-| **Run it** | `make smoke`, `make load`, `make compare` |
+| **Run it**         | `make smoke`, `make load`, `make compare`                                                                                                                |
 
 ## Contents
 
