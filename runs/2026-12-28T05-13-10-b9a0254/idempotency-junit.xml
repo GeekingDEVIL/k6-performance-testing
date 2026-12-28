@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="k6 idempotency" tests="5" failures="0" time="30.4">
+    <testcase classname="idempotency" name="checks rate&gt;0.99"/>
+    <testcase classname="idempotency" name="http_req_duration{name:POST /v1/payouts (burst)} p(95)&lt;800"/>
+    <testcase classname="idempotency" name="http_req_failed rate&lt;0.01"/>
+    <testcase classname="idempotency" name="idempotency_duplicates_created count==0"/>
+    <testcase classname="idempotency" name="idempotency_replays count&gt;0"/>
+  </testsuite>
+</testsuites>

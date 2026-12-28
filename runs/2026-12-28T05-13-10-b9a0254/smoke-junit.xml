@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="k6 smoke" tests="25" failures="0" time="20.3">
+    <testcase classname="smoke" name="business_errors count&lt;1"/>
+    <testcase classname="smoke" name="checks rate&gt;0.99"/>
+    <testcase classname="smoke" name="http_req_duration p(95)&lt;500"/>
+    <testcase classname="smoke" name="http_req_duration p(99)&lt;1000"/>
+    <testcase classname="smoke" name="http_req_duration{name:GET /health} p(95)&lt;50"/>
+    <testcase classname="smoke" name="http_req_duration{name:GET /health} p(99)&lt;100"/>
+    <testcase classname="smoke" name="http_req_duration{name:GET /v1/me} p(95)&lt;150"/>
+    <testcase classname="smoke" name="http_req_duration{name:GET /v1/me} p(99)&lt;300"/>
+    <testcase classname="smoke" name="http_req_duration{name:GET /v1/payouts/{id}} p(95)&lt;150"/>
+    <testcase classname="smoke" name="http_req_duration{name:GET /v1/payouts/{id}} p(99)&lt;300"/>
+    <testcase classname="smoke" name="http_req_duration{name:GET /v1/transactions} p(95)&lt;300"/>
+    <testcase classname="smoke" name="http_req_duration{name:GET /v1/transactions} p(99)&lt;600"/>
+    <testcase classname="smoke" name="http_req_duration{name:GET /v1/wallets} p(95)&lt;200"/>
+    <testcase classname="smoke" name="http_req_duration{name:GET /v1/wallets} p(99)&lt;400"/>
+    <testcase classname="smoke" name="http_req_duration{name:POST /v1/deposits} p(95)&lt;300"/>
+    <testcase classname="smoke" name="http_req_duration{name:POST /v1/deposits} p(99)&lt;600"/>
+    <testcase classname="smoke" name="http_req_duration{name:POST /v1/payouts} p(95)&lt;400"/>
+    <testcase classname="smoke" name="http_req_duration{name:POST /v1/payouts} p(99)&lt;800"/>
+    <testcase classname="smoke" name="http_req_duration{name:POST /v1/simulate/deposits/{id}/confirm} p(95)&lt;300"/>
+    <testcase classname="smoke" name="http_req_duration{name:POST /v1/simulate/deposits/{id}/confirm} p(99)&lt;600"/>
+    <testcase classname="smoke" name="http_req_duration{name:POST /v1/simulate/payouts/{id}/complete} p(95)&lt;300"/>
+    <testcase classname="smoke" name="http_req_duration{name:POST /v1/simulate/payouts/{id}/complete} p(99)&lt;600"/>
+    <testcase classname="smoke" name="http_req_duration{name:POST /v1/wallets} p(95)&lt;250"/>
+    <testcase classname="smoke" name="http_req_duration{name:POST /v1/wallets} p(99)&lt;500"/>
+    <testcase classname="smoke" name="http_req_failed rate&lt;0.01"/>
+  </testsuite>
+</testsuites>
